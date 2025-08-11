@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spotify Clone — HTML + CSS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1419;
+      --card:#121416;
+      --muted:#9aa4ac;
+      --accent:#1db954; /* spotify green vibe */
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius: 14px;
+      --shadow: 0 6px 18px rgba(0,0,0,0.6);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071018 0%, #0f1419 60%);color:#e6eef3}
+
+    /* App shell */
+    .app{
+      display:grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 1fr auto; /* content + player */
+      gap:24px;
+      height:100vh;
+      padding:28px;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius:var(--radius);
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      min-height:0;
+      box-shadow:var(--shadow);
+    }
+
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#2bdb8a,#1db954);display:flex;align-items:center;justify-content:center;font-weight:800;color:#042214;
+      box-shadow:0 4px 14px rgba(27,188,122,0.12);
+    }
+    .brand h1{font-size:16px;margin:0}
+    .nav{display:flex;flex-direction:column;gap:10px}
+    .nav a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600}
+    .nav a:hover{background:var(--glass);color:#fff}
+
+    .playlists{margin-top:auto;overflow:auto;padding-right:6px}
+    .pl-item{padding:8px;border-radius:8px;color:var(--muted);display:block;text-decoration:none}
+    .pl-item:hover{color:#fff;background:var(--glass-2)}
+
+    /* Main content */
+    .main{
+      min-height:0; /* allow inner scroll */
+      display:flex;flex-direction:column;gap:18px;
+    }
+
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .search{flex:1;max-width:520px;display:flex;align-items:center;background:var(--card);padding:10px;border-radius:999px;gap:10px}
+    .search input{background:transparent;border:0;outline:0;color:inherit;font-size:14px;width:100%}
+
+    .actions{display:flex;gap:12px;align-items:center}
+    .btn{background:var(--glass);padding:8px 12px;border-radius:999px;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,0.02)}
+
+    /* Content grid */
+    .hero{display:flex;gap:18px;align-items:center}
+    .hero .cover{width:160px;height:160px;border-radius:12px;background:linear-gradient(135deg,#7b61ff,#5ad1ff);box-shadow:0 8px 40px rgba(80,60,200,0.18)}
+    .hero .meta h2{margin:0 0 8px 0;font-size:20px}
+    .hero .meta p{margin:0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .18s ease, box-shadow .18s ease}
+    .card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,0.6)}
+    .card .art{height:140px;border-radius:8px;background-size:cover;background-position:center}
+    .card .title{font-weight:700}
+    .card .sub{color:var(--muted);font-size:13px}
+
+    /* Player bar */
+    .player{
+      grid-column: span 2;
+      background: linear-gradient(180deg, rgba(20,20,20,0.6), rgba(10,10,10,0.8));
+      border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:18px;justify-content:space-between;
+      box-shadow:0 -8px 30px rgba(0,0,0,0.6);
+      position:relative;
+    }
+
+    .player .left{display:flex;align-items:center;gap:12px}
+    .player .left .mini{width:56px;height:56px;border-radius:8px;background:linear-gradient(135deg,#e94b6e,#f47c7c)}
+    .player .mid{flex:1;display:flex;flex-direction:column;gap:6px}
+    .song{display:flex;align-items:center;gap:8px}
+    .song .title{font-weight:700}
+    .controls{display:flex;align-items:center;gap:14px}
+
+    .progress{height:6px;border-radius:999px;background:rgba(255,255,255,0.06);overflow:hidden}
+    .progress > i{display:block;height:100%;width:32%;background:linear-gradient(90deg,var(--accent),#3bd07a)}
+
+    /* Icon buttons */
+    .ico{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03)}
+    .ico.play{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#1db954,#25c86a);border:none;color:#042214;font-weight:800}
+
+    /* Responsive */
+    @media (max-width:880px){
+      .app{grid-template-columns:1fr;padding:16px;grid-template-rows:1fr auto auto}
+      .sidebar{display:none}
+      .player{grid-column:auto}
+    }
+
+    /* small tweaks for accessibility */
+    a,button{cursor:pointer}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="brand"><div class="logo">S</div><h1>Spotless</h1></div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#">Home</a>
+        <a href="#">Search</a>
+        <a href="#">Your Library</a>
+      </nav>
+
+      <div class="playlists" aria-label="Playlists">
+        <div class="pl-item">Liked Songs</div>
+        <div class="pl-item">Discover Weekly</div>
+        <div class="pl-item">Chill Hits</div>
+        <div class="pl-item">Top Mix</div>
+        <div class="pl-item">Workout</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="search" role="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input type="search" placeholder="Search for artists, songs, or podcasts" aria-label="Search" />
+        </div>
+
+        <div class="actions">
+          <div class="btn">Upgrade</div>
+          <div class="btn">Profile</div>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="cover" aria-hidden></div>
+        <div class="meta">
+          <h2>Good afternoon</h2>
+          <p>Made for you • 30 songs</p>
+        </div>
+      </section>
+
+      <section class="grid" aria-label="Top picks">
+        <article class="card">
+          <div class="art" style="background-image:url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop&q=60');"></div>
+          <div class="title">Chill Vibes</div>
+          <div class="sub">Various Artists • Playlist</div>
+        </article>
+
+        <article class="card">
+          <div class="art" style="background-image:url('https://images.unsplash.com/photo-1508921912186-1d1a45ebb3c1?w=800&auto=format&fit=crop&q=60');"></div>
+          <div class="title">Indie Pop</div>
+          <div class="sub">Curated • Playlist</div>
+        </article>
+
+        <article class="card">
+          <div class="art" style="background-image:url('https://images.unsplash.com/photo-1514512364185-8b8a5c1a05d4?w=800&auto=format&fit=crop&q=60');"></div>
+          <div class="title">Focus Flow</div>
+          <div class="sub">Lo-Fi Beats</div>
+        </article>
+
+        <article class="card">
+          <div class="art" style="background-image:url('https://images.unsplash.com/photo-1485579149621-3123dd979885?w=800&auto=format&fit=crop&q=60');"></div>
+          <div class="title">Party Mix</div>
+          <div class="sub">Top hits to dance to</div>
+        </article>
+
+        <article class="card">
+          <div class="art" style="background-image:url('https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?w=800&auto=format&fit=crop&q=60');"></div>
+          <div class="title">Golden Classics</div>
+          <div class="sub">Throwback</div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <div class="player" role="region" aria-label="Music player">
+      <div class="left">
+        <div class="mini" aria-hidden></div>
+        <div class="mid">
+          <div class="song">
+            <div class="title">Song Title</div>
+            <div class="sub"> — Artist Name</div>
+          </div>
+          <div class="progress" aria-hidden><i></i></div>
+        </div>
+      </div>
+
+      <div class="controls" aria-hidden>
+        <div class="ico">⟲</div>
+        <div class="ico">◄◄</div>
+        <div class="ico play">▶</div>
+        <div class="ico">►►</div>
+        <div class="ico">🔁</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;color:var(--muted)">
+        <div class="ico" aria-hidden>❤</div>
+        <div class="ico" aria-hidden>⬇</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
